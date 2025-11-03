@@ -1,0 +1,17 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: route-1
+spec:
+  ingressClassName: apisix
+  http:
+  - name: foo
+    match:
+      hosts:
+      - foo.com
+      paths:
+      - "/foo/*"
+      - "/foo2/bar"
+    backends:
+    - serviceName: foo
+      servicePort: 80
