@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-k8s-validator
+  namespace: apisix-k8s-validator
+spec:
+  ports:
+    - port: 443
+      targetPort: 8443
+  selector:
+    app.kubernetes.io/instance: apisix-k8s-validator
+    app.kubernetes.io/name: apisix-k8s-validator
