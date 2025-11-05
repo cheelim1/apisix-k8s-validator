@@ -1,0 +1,22 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: apisixroute-validator
+  annotations:
+    cert-manager.io/inject-ca-from: apisix-k8s-validator/apisix-k8s-validator-certificate
+webhooks:
+- name: apisixroute-validator.apisix.apache.org
+  clientConfig:
+    service:
+      name: apisix-k8s-validator
+      namespace: apisix-k8s-validator
+      path: "/validate"
+    # ^^ caBundle will be injected via Cert Manager CA Injector
+  rules:
+    - operations: ["CREATE", "UPDATE", "DELETE"]
+      apiGroups: ["apisix.apache.org"]
+      apiVersions: ["v2"] # This should match the version of your ApisixRoute CRD
+      resources: ["apisixroutes"]
+  admissionReviewVersions: ["v1"]
+  sideEffects: None
+  timeoutSeconds: 5

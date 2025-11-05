@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apisix-k8s-validator
+  labels:
+    app.kubernetes.io/name: apisix-k8s-validator
+    app.kubernetes.io/instance: apisix-k8s-validator
+    tags.datadoghq.com/service: apisix-k8s-validator
+    tags.datadoghq.com/environment: placeholder
+spec:
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: apisix-k8s-validator
+      app.kubernetes.io/instance: apisix-k8s-validator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: apisix-k8s-validator
+        app.kubernetes.io/instance: apisix-k8s-validator
+        tags.datadoghq.com/environment: placeholder
+        tags.datadoghq.com/service: apisix-k8s-validator
+      annotations:
+        ad.datadoghq.com/apisix-k8s-validator.logs: placeholder
+    spec:
+      serviceAccountName: apisix-k8s-validator
+      containers:
+        - name: webhook
+          image: <IMAGE_TAG>
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8443
+          resources:
+            limits:
+              memory: 100Mi
+            requests:
+              cpu: 100m
+              memory: 100Mi
+          volumeMounts:
+            - name: webhook-certs
+              mountPath: /etc/webhook/certs
+              readOnly: true
+      volumes:
+        - name: webhook-certs
+          secret:
+            secretName: apisix-k8s-validator-webhook-certs
